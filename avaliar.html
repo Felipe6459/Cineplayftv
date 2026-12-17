@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avaliar o Cineplay TV</title>
+<meta name="description" content="Avalie o Cineplay TV em menos de 1 minuto: estrelas e comentário, sem cadastro.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;background:#08080c;color:#fff;line-height:1.55;padding:28px 16px 60px}
+.card{max-width:520px;margin:auto;background:#12121a;border:1px solid #392752;border-radius:22px;padding:28px 24px}
+h1{font-size:26px;text-align:center;margin-bottom:6px}
+.sub{text-align:center;color:#bdbdc5;margin-bottom:22px}
+label{display:block;font-weight:700;margin:18px 0 8px}
+input,textarea{width:100%;background:#0b0b10;border:1px solid #373340;border-radius:12px;color:#fff;padding:13px 14px;font-size:16px;font-family:inherit}
+textarea{min-height:110px;resize:vertical}
+.estrelas{display:flex;gap:6px;justify-content:center;font-size:46px;line-height:1}
+.estrelas button{background:none;border:0;color:#444;cursor:pointer;font-size:46px;padding:2px}
+.estrelas button.ativa{color:#ffc107}
+.btn{display:block;width:100%;margin-top:24px;padding:16px;border:0;border-radius:12px;background:#16b968;color:#fff;font-size:17px;font-weight:800;cursor:pointer}
+.btn:disabled{opacity:.55}
+.msg{text-align:center;margin-top:18px;font-weight:700;display:none}
+.msg.ok{color:#19d47b}.msg.erro{color:#ff7b7b}
+.hp{position:absolute;left:-9999px;opacity:0;height:0;overflow:hidden}
+a.voltar{display:block;text-align:center;margin-top:20px;color:#d9c5ff}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>⭐ Avalie o Cineplay TV</h1>
+<p class="sub">Leva menos de 1 minuto. Sem cadastro, sem senha.</p>
+<form id="form">
+<label>Quantas estrelas você dá?</label>
+<div class="estrelas" id="estrelas">
+<button type="button" data-v="1" aria-label="1 estrela">★</button>
+<button type="button" data-v="2" aria-label="2 estrelas">★</button>
+<button type="button" data-v="3" aria-label="3 estrelas">★</button>
+<button type="button" data-v="4" aria-label="4 estrelas">★</button>
+<button type="button" data-v="5" aria-label="5 estrelas">★</button>
+</div>
+<label for="nome">Seu primeiro nome (opcional)</label>
+<input id="nome" maxlength="40" placeholder="Ex.: Carlos" autocomplete="given-name">
+<label for="comentario">Seu comentário</label>
+<textarea id="comentario" maxlength="500" placeholder="O que você achou do Cineplay?"></textarea>
+<div class="hp"><label>Não preencha<input id="site" tabindex="-1" autocomplete="off"></label></div>
+<button class="btn" id="enviar" type="submit">Enviar avaliação</button>
+<p class="msg" id="msg"></p>
+</form>
+<a class="voltar" href="./">← Voltar ao site</a>
+</div>
+<script>
+(function(){
+  var URL_SB='https://jbdjfmvdrwdfnuhqrprc.supabase.co';
+  var KEY='sb_publishable_3ABEFAwN_wzmSu13EyVOwQ_h5Xfmz80';
+  var WA='5582996062108';
+  var nota=0, inicio=Date.now();
+  var botoes=document.querySelectorAll('#estrelas button');
+  botoes.forEach(function(b){b.addEventListener('click',function(){
+    nota=Number(b.dataset.v);
+    botoes.forEach(function(x){x.classList.toggle('ativa',Number(x.dataset.v)<=nota)});
+  })});
+  function mostra(texto,ok){
+    var m=document.getElementById('msg');
+    m.textContent=texto;m.className='msg '+(ok?'ok':'erro');m.style.display='block';
+  }
+  document.getElementById('form').addEventListener('submit',function(e){
+    e.preventDefault();
+    var nome=document.getElementById('nome').value.trim().slice(0,40);
+    var comentario=document.getElementById('comentario').value.trim().slice(0,500);
+    if(document.getElementById('site').value)return; // honeypot
+    if(Date.now()-inicio<3000)return mostra('Aguarde um instante e tente de novo.',false);
+    if(!nota)return mostra('Toque nas estrelas para dar sua nota ⭐',false);
+    if(comentario.length<3)return mostra('Escreva um comentário rapidinho 🙂',false);
+    var ultimo=Number(localStorage.getItem('cineplay_avaliacao')||0);
+    if(Date.now()-ultimo<86400000)return mostra('Você já avaliou hoje. Obrigado! 🙏',true);
+    var btn=document.getElementById('enviar');btn.disabled=true;btn.textContent='Enviando...';
+    fetch(URL_SB+'/rest/v1/cineplay_avaliacoes',{
+      method:'POST',
+      headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
+      body:JSON.stringify({nome:nome||null,estrelas:nota,comentario:comentario})
+    }).then(function(r){
+      if(!r.ok)throw new Error(r.status);
+      localStorage.setItem('cineplay_avaliacao',String(Date.now()));
+      document.getElementById('form').innerHTML='<p class="msg ok" style="display:block;font-size:19px">Obrigado pela avaliação! 🙏<br>Sua opinião já aparece no site.</p>';
+    }).catch(function(){
+      btn.disabled=false;btn.textContent='Enviar avaliação';
+      var texto='⭐ Minha avaliação do Cineplay: '+nota+' de 5 estrelas. "'+comentario+'"'+(nome?' — '+nome:'');
+      mostra('Não consegui enviar agora. Toque no botão abaixo para mandar pelo WhatsApp 👇',false);
+      var a=document.createElement('a');
+      a.className='btn';a.style.textAlign='center';a.style.textDecoration='none';
+      a.href='https://wa.me/'+WA+'?text='+encodeURIComponent(texto);
+      a.textContent='Enviar pelo WhatsApp';
+      btn.after(a);
+    });
+  });
+})();
+</script>
+</body>
+</html>
