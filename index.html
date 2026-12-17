@@ -93,7 +93,7 @@ function carregarVideo(btn){const id=btn&&btn.dataset?btn.dataset.videoId:'';if(
 </script>
 <script src="./cineplay-push.js?v=20261002.3"></script>
 <script src="./analytics.js?v=20260917.3"></script>
-<script src="./site-config.js?v=20261217.2"></script>
+<script src="./site-config.js?v=20261217.3"></script>
 <script>
 /* Promoção isolada: não altera o carregamento normal do site. */
 (function(){
@@ -107,8 +107,8 @@ function carregarVideo(btn){const id=btn&&btn.dataset?btn.dataset.videoId:'';if(
     if(!Number.isFinite(end)||now>end||(start&&Number.isFinite(start)&&now<start))return;
     const price=Number(String(c.promo_price||'').replace(',','.'));
     if(!Number.isFinite(price))return;
-    const periodMap={monthly:'Mensal',3months:'3 meses',6months:'6 meses',annual:'1 ano'};
-    const monthsMap={monthly:1,3months:3,6months:6,annual:12};
+    const periodMap={monthly:'Mensal','3months':'3 meses','6months':'6 meses',annual:'1 ano'};
+    const monthsMap={monthly:1,'3months':3,'6months':6,annual:12};
     const period=periodMap[c.promo_period]||c.promo_period||'Oferta';
     const screens=Math.max(1,Math.min(3,Number(c.promo_screens)||1));
     const base=c.promo_period==='annual'?Number(c['annual_'+screens]):Number(c['monthly_'+screens])*(monthsMap[c.promo_period]||1);

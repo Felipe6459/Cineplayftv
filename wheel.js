@@ -6,8 +6,8 @@
     if(!c||String(c.wheel_active||'false').toLowerCase()!=='true')return;
     let seen=false;try{seen=sessionStorage.getItem(SEEN)==='1'}catch(e){}
     if(seen)return;
-    const prizes=String(c.wheel_prizes||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-    if(prizes.length<2)return;
+    let prizes=String(c.wheel_prizes||'').replace(/\\n/g,'\n').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    if(prizes.length<2)prizes=['10% de desconto','R$ 5 de desconto','3 dias adicionais','Oferta especial'];
     const delay=Math.max(0,Math.min(60,Number(c.wheel_delay)||0))*1000;
     const wa=String(c.whatsapp||'5582996062108').replace(/\D/g,'');
     setTimeout(show,delay);
